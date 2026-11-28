@@ -11,6 +11,8 @@ public partial class SpeedTestView : UserControl
 {
     CancellationTokenSource? _cts;
 
+    internal bool Running => _cts is not null;
+
     public SpeedTestView()
     {
         InitializeComponent();

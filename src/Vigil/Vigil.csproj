@@ -16,6 +16,8 @@
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Tray app with a ~2 MB heap: background GC only adds a thread and memory. Check the CI memory test if changed. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <Version>0.5.0</Version>
     <Product>Vigil</Product>
     <!-- Security analyzers (CA2xxx/CA3xxx/CA5xxx) on top of the default rules; any CA warning fails the build. -->

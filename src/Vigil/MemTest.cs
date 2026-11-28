@@ -9,7 +9,8 @@ namespace Vigil;
 
 /// <summary>
 /// CI only: `Vigil.exe --memtest out.txt` runs the real app and logs memory at fixed points:
-/// idle in the tray, with the panel open, and after it's hidden again. Then quits.
+/// idle in the tray, with the panel open, after it's hidden, and after the hidden panel is destroyed
+/// (30 s after hiding). "private bytes" is the honest number: trimming the working set doesn't lower it.
 /// </summary>
 static class MemTest
 {
@@ -26,7 +27,14 @@ static class MemTest
                 case 10: Mark(log, "idle (tray only, 10 s)"); tray.ShowPanelForTest(); break;
                 case 16: Mark(log, "panel open (6 s)"); tray.HidePanelForTest(); break;
                 case 30: Mark(log, "after hide (14 s)"); break;
-                case 31:
+                case 76:
+                    Mark(log, "panel released (60 s)");
+                    var open = Stopwatch.StartNew();
+                    tray.ShowPanelForTest(); // rebuilds the released window
+                    log.AppendLine($"reopen after release took {open.ElapsedMilliseconds} ms");
+                    break;
+                case 79: Mark(log, "reopened (3 s)"); break;
+                case 80:
                     timer.Stop();
                     File.WriteAllText(file, log.ToString());
                     app.Shutdown();

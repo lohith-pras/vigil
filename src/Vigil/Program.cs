@@ -197,13 +197,19 @@ sealed class Tray : IDisposable
     void OnPanelHidden()
     {
         _panelHiddenAt = Environment.TickCount64;
-        // A few seconds after the panel closes, give its memory back to Windows (unless it reopened).
-        _trim ??= new DispatcherTimer(TimeSpan.FromSeconds(3), DispatcherPriority.Background, (_, _) =>
+        // 30 s after the panel hides (unless it reopened), destroy it: its visual tree and software-rendered
+        // surfaces otherwise stay committed for good (~40 MB). Reopening rebuilds it. Then give the pages back.
+        _trim ??= new DispatcherTimer(TimeSpan.FromSeconds(30), DispatcherPriority.Background, (_, _) =>
         {
             _trim!.Stop();
-            if (_panel?.IsVisible == true) return;
-            GC.Collect();
+            if (_panel is null || _panel.IsVisible) return;
+            if (_panel.Busy) { _trim.Start(); return; } // a speed test is still running: try again later
+            _panel.Close();
+            _panel = null;
+            // Aggressive: also returns freed heap to Windows (a normal collect keeps it committed for reuse).
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
             GC.WaitForPendingFinalizers();
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true); // what finalizers freed
             Native.SetProcessWorkingSetSize(Native.GetCurrentProcess(), new IntPtr(-1), new IntPtr(-1));
         }, _ui);
         _trim.Stop();

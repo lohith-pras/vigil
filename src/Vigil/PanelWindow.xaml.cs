@@ -344,6 +344,9 @@ public partial class PanelWindow : Window
         SetAmbient();
     }
 
+    /// <summary>True while closing the window would lose work in progress (a speed test).</summary>
+    internal bool Busy => SpeedTestBlock.Running;
+
     // ---------- processes ----------
 
     internal readonly ProcessSampler _procs = new();

@@ -65,7 +65,7 @@ jobs:
       - name: Memory test
         continue-on-error: true
         shell: pwsh
-        timeout-minutes: 4
+        timeout-minutes: 6
         run: |
           $variants = [ordered]@{ 'small Vigil.exe' = 'out/fd/Vigil.exe'; 'standalone' = 'out/sc/Vigil.exe' }
           foreach ($name in $variants.Keys) {
